@@ -216,13 +216,8 @@ export function formatTeamProgressSummary(
       )})`
     : 'Skor Exam Terakhir: Belum simulasi';
 
-  const roomTag =
-    state.roomCode && state.roomCode !== 'global'
-      ? ` · Ruang #${state.roomCode}`
-      : '';
-
   return [
-    `[SQL Prep - rental_mobil] ${name}${roomTag}`,
+    `[SQL Prep - rental_mobil] ${name}`,
     `Progres: ${doneCount}/${totalCount} soal selesai (${pct}%)`,
     `- ${trackStats.slice(0, 3).join(' | ')}`,
     `- ${trackStats.slice(3).join(' | ')}`,

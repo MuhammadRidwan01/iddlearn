@@ -3,7 +3,7 @@ import type { SafetyWarning } from '@/engine/mysqlShim';
 export type TrackId = 'track-1' | 'track-2' | 'track-3' | 'track-4' | 'track-5';
 export type ScenarioCategory = 'SELECT' | 'DML' | 'VIEW';
 export type Difficulty = 'Dasar' | 'Menengah' | 'Mahir';
-export type StudioMode = 'drill' | 'exam' | 'sandbox' | 'scoreboard';
+export type StudioMode = 'drill' | 'exam' | 'sandbox' | 'database' | 'scoreboard';
 export type ExamTimerPreset = 'per-question-180' | 'total-900' | 'total-600';
 
 export interface Scenario {

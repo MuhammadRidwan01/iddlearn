@@ -20,7 +20,7 @@ Data pada [`src/data/seed.sql`](./src/data/seed.sql) diekspor langsung dari serv
 
 ## Scoreboard Realtime (Convex) & Deploy ke Vercel
 
-Scoreboard tim (peringkat **Exam** berdasarkan skor + durasi tercepat, progres **26 soal Drill** per 5 track, dan **Riwayat Exam Live** per kode ruang/kelas) berjalan real-time menggunakan **Convex**.
+Scoreboard tim (peringkat **Exam** berdasarkan skor + durasi tercepat, progres **26 soal Drill** per 5 track, dan **Riwayat Exam Live**) berjalan real-time menggunakan **Convex**.
 
 ### 1. Hubungkan Proyek Convex (Lokal)
 

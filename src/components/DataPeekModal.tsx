@@ -15,6 +15,7 @@ interface DataPeekModalProps {
   sample: QueryResultTable;
   error?: string;
   onQueryInSandbox?: (sql: string) => void;
+  onOpenInDatabase?: (relationName: string) => void;
 }
 
 export function DataPeekModal({
@@ -25,6 +26,7 @@ export function DataPeekModal({
   sample,
   error,
   onQueryInSandbox,
+  onOpenInDatabase,
 }: DataPeekModalProps) {
   const numericCols = useMemo(() => inferNumericColumns(sample), [sample]);
 
@@ -49,6 +51,18 @@ export function DataPeekModal({
             </div>
 
             <div className="flex items-center gap-2">
+              {onOpenInDatabase && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenInDatabase(relationName);
+                    onOpenChange(false);
+                  }}
+                  className="btn-press h-8 rounded-lg border border-accent/50 bg-accent-soft px-3 text-xs font-medium text-accent-ink hover:border-accent"
+                >
+                  Buka di Database
+                </button>
+              )}
               {onQueryInSandbox && (
                 <button
                   type="button"

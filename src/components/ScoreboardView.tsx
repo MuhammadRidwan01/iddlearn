@@ -11,7 +11,7 @@ import {
   UserPen,
 } from 'lucide-react';
 import { SCENARIOS, TRACKS } from '@/data/scenarios';
-import { formatDurationShort, normalizeRoomCode } from '@/engine/storage';
+import { formatDurationShort } from '@/engine/storage';
 import type {
   ExamTimerPreset,
   ScoreboardParticipantRow,
@@ -30,7 +30,6 @@ interface ScoreboardViewProps {
   syncError: string | null;
   board: ScoreboardRoomData | undefined;
   progress: UserProgressState;
-  onChangeRoom: (nextRoom: string) => void;
   onOpenProfileModal: () => void;
   onStartExamMode: () => void;
   onBackToDrill: () => void;
@@ -100,7 +99,7 @@ function buildLocalFallbackBoard(progress: UserProgressState): ScoreboardRoomDat
   };
 
   return {
-    roomCode: normalizeRoomCode(progress.roomCode),
+    roomCode: 'global',
     summary: {
       participantCount: 1,
       examParticipantCount: hasExam ? 1 : 0,
@@ -173,24 +172,14 @@ export function ScoreboardView({
   syncError,
   board,
   progress,
-  onChangeRoom,
   onOpenProfileModal,
   onStartExamMode,
   onBackToDrill,
   onManualSync,
 }: ScoreboardViewProps) {
   const [activeTab, setActiveTab] = useState<ScoreboardTabId>('exam');
-  const [roomInput, setRoomInput] = useState(
-    progress.roomCode === 'global' ? '' : progress.roomCode
-  );
   const [searchQuery, setSearchQuery] = useState('');
-  const [copiedRoomLink, setCopiedRoomLink] = useState(false);
-
-  const activeRoom = normalizeRoomCode(progress.roomCode);
-
-  React.useEffect(() => {
-    setRoomInput(activeRoom === 'global' ? '' : activeRoom);
-  }, [activeRoom]);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const effectiveBoard: ScoreboardRoomData | undefined = useMemo(() => {
     if (!convexConfigured) {
@@ -227,20 +216,10 @@ export function ScoreboardView({
     );
   }, [effectiveBoard, normalizedSearch]);
 
-  const handleRoomSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const next = normalizeRoomCode(roomInput);
-    onChangeRoom(next);
-  };
-
-  const handleCopyRoomLink = async () => {
+  const handleCopyLink = async () => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
-    if (activeRoom === 'global') {
-      url.searchParams.delete('room');
-    } else {
-      url.searchParams.set('room', activeRoom);
-    }
+    url.searchParams.delete('room');
     url.searchParams.set('view', 'scoreboard');
     const shareText = url.toString();
 
@@ -254,8 +233,8 @@ export function ScoreboardView({
       document.execCommand('copy');
       document.body.removeChild(ta);
     }
-    setCopiedRoomLink(true);
-    setTimeout(() => setCopiedRoomLink(false), 2200);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2200);
   };
 
   const statusMeta = !convexConfigured
@@ -272,7 +251,7 @@ export function ScoreboardView({
     <div className="flex flex-1 overflow-y-auto px-6 py-8">
       <div className="mx-auto w-full max-w-5xl space-y-6">
         {/* =================================================================
-            HEADER & ROOM CONTROL STRIP
+            HEADER & PROFILE ACTION STRIP
         ================================================================= */}
         <div className="flex flex-col gap-5 border-b border-line pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2">
@@ -280,9 +259,7 @@ export function ScoreboardView({
               <span className={cn('h-1.5 w-1.5 rounded-full', statusMeta.dot)} />
               <span>{statusMeta.label}</span>
               <span>·</span>
-              <span className="text-accent-ink">
-                {activeRoom === 'global' ? 'Ruang Global' : `#${activeRoom}`}
-              </span>
+              <span className="text-accent-ink">rental_mobil</span>
             </div>
             <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-ink">
               Scoreboard live tim
@@ -293,52 +270,20 @@ export function ScoreboardView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <form onSubmit={handleRoomSubmit} className="flex items-center gap-1.5">
-              <div className="relative flex items-center">
-                <span className="pointer-events-none absolute left-2.5 font-mono text-xs text-ink-muted">
-                  #
-                </span>
-                <input
-                  type="text"
-                  value={roomInput}
-                  onChange={(e) => setRoomInput(e.target.value)}
-                  maxLength={24}
-                  placeholder="global / kode-kelas"
-                  aria-label="Kode ruang atau kelas"
-                  className="h-8 w-44 rounded-lg border border-line-strong bg-surface-subtle pl-6 pr-2.5 font-mono text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="btn-press h-8 rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium text-ink hover:bg-surface-elevated"
-              >
-                Pindah
-              </button>
-              {activeRoom !== 'global' && (
-                <button
-                  type="button"
-                  onClick={() => onChangeRoom('global')}
-                  className="btn-press h-8 rounded-lg px-2.5 text-xs text-ink-muted hover:bg-surface-elevated hover:text-ink"
-                >
-                  Global
-                </button>
-              )}
-            </form>
-
             <button
               type="button"
-              onClick={handleCopyRoomLink}
+              onClick={handleCopyLink}
               className={cn(
                 'btn-press inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface-subtle px-3 text-xs font-medium hover:border-line-strong',
-                copiedRoomLink ? 'text-positive' : 'text-ink-secondary hover:text-ink'
+                copiedLink ? 'text-positive' : 'text-ink-secondary hover:text-ink'
               )}
             >
-              {copiedRoomLink ? (
+              {copiedLink ? (
                 <Check className="h-3.5 w-3.5 stroke-[1.5]" />
               ) : (
                 <Copy className="h-3.5 w-3.5 stroke-[1.5]" />
               )}
-              <span>{copiedRoomLink ? 'Tautan tersalin' : 'Tautan ruang'}</span>
+              <span>{copiedLink ? 'Tautan tersalin' : 'Salin tautan'}</span>
             </button>
 
             <button
@@ -347,8 +292,8 @@ export function ScoreboardView({
               className="btn-press inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface-subtle px-3 text-xs font-medium text-ink-secondary hover:border-line-strong hover:text-ink"
             >
               <UserPen className="h-3.5 w-3.5 stroke-[1.5]" />
-              <span className="max-w-[110px] truncate">
-                {progress.nickname.trim() || 'Isi nama'}
+              <span className="max-w-[120px] truncate">
+                {progress.nickname.trim() || 'Isi username'}
               </span>
             </button>
 
@@ -417,7 +362,7 @@ export function ScoreboardView({
         ================================================================= */}
         <div className="grid grid-cols-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface-subtle lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           <div className="p-4 space-y-1">
-            <p className="text-xs text-ink-muted">Peserta di ruang</p>
+            <p className="text-xs text-ink-muted">Total peserta</p>
             <p className="font-mono text-2xl font-medium leading-none tabular-nums text-ink">
               {isLoadingLive ? '—' : effectiveBoard?.summary.participantCount ?? 0}
             </p>
@@ -429,7 +374,7 @@ export function ScoreboardView({
           </div>
 
           <div className="p-4 space-y-1">
-            <p className="text-xs text-ink-muted">Rekor exam ruang</p>
+            <p className="text-xs text-ink-muted">Rekor exam tertinggi</p>
             <p className="font-mono text-2xl font-medium leading-none tabular-nums text-accent-ink">
               {isLoadingLive
                 ? '—'
@@ -484,7 +429,7 @@ export function ScoreboardView({
                 ? `Drill #${effectiveBoard.me.drillRank ?? '>100'} · ${effectiveBoard.me.participant.completedCount}/${SCENARIOS.length}`
                 : progress.nickname.trim()
                 ? 'sedang menyinkronkan profil'
-                : 'isi nama untuk bergabung'}
+                : 'isi username untuk bergabung'}
             </p>
           </div>
         </div>
@@ -573,11 +518,10 @@ export function ScoreboardView({
                 <p className="text-sm font-medium text-ink">
                   {normalizedSearch
                     ? `Tidak ada peserta exam yang cocok dengan "${searchQuery}"`
-                    : 'Belum ada skor simulasi Exam di ruang ini'}
+                    : 'Belum ada skor simulasi Exam'}
                 </p>
                 <p className="mx-auto max-w-md text-xs leading-5 text-ink-muted">
-                  Selesaikan 5 soal lintas track pada mode Exam untuk mencatat rekor skor dan kecepatan pengerjaan pertama di ruang{' '}
-                  <code className="font-mono text-ink">#{activeRoom}</code>.
+                  Selesaikan 5 soal lintas track pada mode Exam untuk mencatat rekor skor dan kecepatan pengerjaan pertama di scoreboard.
                 </p>
                 {!normalizedSearch && (
                   <div className="pt-1">
@@ -713,10 +657,10 @@ export function ScoreboardView({
                 <p className="text-sm font-medium text-ink">
                   {normalizedSearch
                     ? `Tidak ada peserta yang cocok dengan "${searchQuery}"`
-                    : 'Belum ada peserta tercatat di ruang ini'}
+                    : 'Belum ada peserta tercatat'}
                 </p>
                 <p className="mx-auto max-w-md text-xs leading-5 text-ink-muted">
-                  Isi nama profil dan selesaikan minimal satu skenario Drill untuk muncul di papan progres tim.
+                  Isi username dan selesaikan minimal satu skenario Drill untuk muncul di papan progres tim.
                 </p>
                 {!normalizedSearch && (
                   <div className="pt-1">
@@ -856,7 +800,7 @@ export function ScoreboardView({
             ) : filteredRecentExams.length === 0 ? (
               <div className="rounded-xl border border-line bg-surface-subtle px-6 py-12 text-center space-y-2">
                 <p className="text-sm font-medium text-ink">
-                  Belum ada riwayat submit Exam di ruang ini
+                  Belum ada riwayat submit Exam
                 </p>
                 <p className="text-xs text-ink-muted">
                   Setiap kali anggota tim menyelesaikan simulasi Exam, hasilnya langsung tampil di sini tanpa perlu refresh.

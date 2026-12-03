@@ -36,7 +36,6 @@ import {
   getOrCreateDeviceId,
   loadProgressState,
   loadSavedTheme,
-  normalizeRoomCode,
   saveDbSnapshotToIdb,
   saveProgressState,
   saveTheme,
@@ -72,6 +71,11 @@ import {
   type SyncStatus,
 } from '@/components/ScoreboardSyncBridge';
 import { ScoreboardView } from '@/components/ScoreboardView';
+import {
+  DatabaseWorkbenchView,
+  type DbNavigationRequest,
+  type DbSectionTab,
+} from '@/components/DatabaseWorkbenchView';
 
 interface ExamSession {
   preset: ExamTimerPreset;
@@ -132,7 +136,6 @@ export default function StudioWorkspace() {
   const [progress, setProgress] = useState<UserProgressState>(DEFAULT_PROGRESS_STATE);
   const [nicknameModalOpen, setNicknameModalOpen] = useState(false);
   const [nicknameDraft, setNicknameDraft] = useState('');
-  const [roomDraft, setRoomDraft] = useState('');
   const [scoreboardData, setScoreboardData] = useState<ScoreboardRoomData | undefined>(undefined);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('offline');
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -143,9 +146,11 @@ export default function StudioWorkspace() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
-  // Schema metadata state
+  // Schema metadata & DBMS state
   const [activeViews, setActiveViews] = useState<ActiveViewInfo[]>([]);
   const [rowCounts, setRowCounts] = useState<Record<string, number>>({});
+  const [dbVersion, setDbVersion] = useState(0);
+  const [dbNavRequest, setDbNavRequest] = useState<DbNavigationRequest | null>(null);
 
   // Output state
   const [execution, setExecution] = useState<ExecutionResult | null>(null);
@@ -187,27 +192,20 @@ export default function StudioWorkspace() {
 
     const loadedProgress = loadProgressState();
     const params = new URLSearchParams(window.location.search);
-    const roomParam = params.get('room');
     const viewParam = params.get('view');
-
-    const resolvedRoom = roomParam
-      ? normalizeRoomCode(roomParam)
-      : normalizeRoomCode(loadedProgress.roomCode);
 
     const initialProgress: UserProgressState = {
       ...loadedProgress,
-      roomCode: resolvedRoom,
+      roomCode: 'global',
     };
-    if (roomParam && resolvedRoom !== loadedProgress.roomCode) {
-      saveProgressState(initialProgress);
-    }
 
     progressRef.current = initialProgress;
     setProgress(initialProgress);
     setNicknameDraft(initialProgress.nickname);
-    setRoomDraft(resolvedRoom === 'global' ? '' : resolvedRoom);
     if (viewParam === 'scoreboard') {
       setMode('scoreboard');
+    } else if (viewParam === 'database') {
+      setMode('database');
     }
     if (!initialProgress.nickname.trim()) {
       setNicknameModalOpen(true);
@@ -254,24 +252,6 @@ export default function StudioWorkspace() {
       });
     },
     []
-  );
-
-  const handleChangeRoom = useCallback(
-    (rawRoom: string) => {
-      const normalized = normalizeRoomCode(rawRoom);
-      updateProgress((prev) => ({ ...prev, roomCode: normalized }));
-      setRoomDraft(normalized === 'global' ? '' : normalized);
-      if (typeof window !== 'undefined') {
-        const url = new URL(window.location.href);
-        if (normalized === 'global') {
-          url.searchParams.delete('room');
-        } else {
-          url.searchParams.set('room', normalized);
-        }
-        window.history.replaceState({}, '', url.toString());
-      }
-    },
-    [updateProgress]
   );
 
   const handleSyncStatusChange = useCallback(
@@ -392,6 +372,7 @@ export default function StudioWorkspace() {
       await saveDbSnapshotToIdb(db.export());
       setDbStatusLabel('Tersimpan lokal');
       refreshSchemaMetadata(db);
+      setDbVersion((v) => v + 1);
     }
 
     updateProgress((prev) => ({
@@ -412,16 +393,38 @@ export default function StudioWorkspace() {
     const fresh = await resetWorkspaceDatabase(SQL, dbRef.current);
     dbRef.current = fresh;
     refreshSchemaMetadata(fresh);
+    setDbVersion((v) => v + 1);
     setDbStatusLabel('Baru direset');
     setExecution(null);
     setStages([]);
     setTimeout(() => setDbStatusLabel('Tersimpan lokal'), 2200);
   }, [refreshSchemaMetadata]);
 
+  const handleDatabaseMutated = useCallback(async () => {
+    const db = dbRef.current;
+    if (!db) return;
+    await saveDbSnapshotToIdb(db.export());
+    setDbStatusLabel('Tersimpan lokal');
+    refreshSchemaMetadata(db);
+    setDbVersion((v) => v + 1);
+  }, [refreshSchemaMetadata]);
+
+  const handleOpenDatabaseView = useCallback(
+    (section: DbSectionTab, relation?: string | null) => {
+      setDbNavRequest({
+        section,
+        relation: relation ?? null,
+        nonce: Date.now(),
+      });
+      setMode('database');
+    },
+    []
+  );
+
   const handleSubmitGrade = useCallback(async () => {
     const SQL = sqlRef.current;
     const db = dbRef.current;
-    if (!SQL || !db || mode === 'sandbox') return;
+    if (!SQL || !db || (mode !== 'drill' && mode !== 'exam')) return;
 
     const execRes = executeWorkspaceQuery(db, currentSql);
     setExecution(execRes);
@@ -439,6 +442,7 @@ export default function StudioWorkspace() {
       );
       await saveDbSnapshotToIdb(db.export());
       refreshSchemaMetadata(db);
+      setDbVersion((v) => v + 1);
     }
 
     const gradeRes = gradeScenario(SQL, activeScenario, currentSql);
@@ -740,8 +744,10 @@ export default function StudioWorkspace() {
   );
 
   const isExamOverview = mode === 'exam' && (!examSession || examSession.finished);
+  const isDatabaseMode = mode === 'database';
   const isScoreboardMode = mode === 'scoreboard';
-  const showSidebar = sidebarOpen && !isExamOverview && !isScoreboardMode;
+  const isFullCanvasMode = isExamOverview || isDatabaseMode || isScoreboardMode;
+  const showSidebar = sidebarOpen && !isFullCanvasMode;
 
   if (engineError) {
     return (
@@ -770,7 +776,7 @@ export default function StudioWorkspace() {
           ref={scoreboardSyncRef}
           deviceId={deviceId}
           nickname={progress.nickname}
-          roomCode={normalizeRoomCode(progress.roomCode)}
+          roomCode="global"
           completedScenarioIds={progress.completedScenarioIds}
           bestExam={progress.bestExam}
           lastExam={progress.lastExam}
@@ -786,7 +792,7 @@ export default function StudioWorkspace() {
       <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface-subtle px-4">
         {/* Left: Sidebar Toggle + Wordmark + Profile */}
         <div className="flex min-w-0 items-center gap-2">
-          {!isExamOverview && !isScoreboardMode && (
+          {!isFullCanvasMode && (
             <button
               type="button"
               onClick={() => setSidebarOpen((v) => !v)}
@@ -816,27 +822,21 @@ export default function StudioWorkspace() {
             type="button"
             onClick={() => {
               setNicknameDraft(progress.nickname);
-              setRoomDraft(progress.roomCode === 'global' ? '' : progress.roomCode);
               setNicknameModalOpen(true);
             }}
-            title="Ubah nama panggilan dan kode ruang"
+            title="Ubah username"
             className="btn-press hidden md:inline-flex h-8 items-center gap-2 rounded-lg px-2 text-xs text-ink-secondary hover:bg-surface-elevated hover:text-ink"
           >
             <span className="max-w-[120px] truncate font-medium text-ink">
-              {progress.nickname.trim() || 'Isi nama'}
+              {progress.nickname.trim() || 'Isi username'}
             </span>
-            {progress.roomCode && progress.roomCode !== 'global' && (
-              <span className="hidden lg:inline font-mono text-[11px] text-accent-ink">
-                #{progress.roomCode}
-              </span>
-            )}
             <span className="font-mono text-xs tabular-nums text-ink-muted">
               {completedIdsSet.size}/{SCENARIOS.length}
             </span>
           </button>
         </div>
 
-        {/* Center: 4 Mode Switcher */}
+        {/* Center: 5 Mode Switcher */}
         <nav
           aria-label="Mode kerja studio"
           className="flex items-center gap-1 rounded-lg border border-line bg-surface-sunken p-1"
@@ -846,6 +846,7 @@ export default function StudioWorkspace() {
               { id: 'drill', label: 'Drill' },
               { id: 'exam', label: 'Exam' },
               { id: 'sandbox', label: 'Sandbox' },
+              { id: 'database', label: 'Database' },
               { id: 'scoreboard', label: 'Scoreboard' },
             ] as const
           ).map((item) => {
@@ -985,18 +986,47 @@ export default function StudioWorkspace() {
           ref={rightPaneRef}
           className="flex flex-1 flex-col overflow-hidden bg-surface"
         >
-          {/* LIVE SCOREBOARD FULL VIEW */}
-          {isScoreboardMode ? (
+          {/* DBMS WORKBENCH FULL VIEW (Ringkasan DB, Jelajah Tabel phpMyAdmin, Diagram ERD) */}
+          {isDatabaseMode ? (
+            <DatabaseWorkbenchView
+              db={dbRef.current}
+              engineReady={engineReady}
+              dbVersion={dbVersion}
+              rowCounts={rowCounts}
+              navRequest={dbNavRequest}
+              onDatabaseMutated={handleDatabaseMutated}
+              onResetDb={handleResetDb}
+              onOpenInSandbox={(sql) => {
+                setMode('sandbox');
+                updateProgress((prev) => ({ ...prev, sandboxSql: sql }));
+                if (dbRef.current) {
+                  const res = executeWorkspaceQuery(dbRef.current, sql);
+                  setExecution(res);
+                  setBottomTab('results');
+                  const last =
+                    res.tables.length > 0 ? res.tables[res.tables.length - 1] : null;
+                  if (res.ok && last) {
+                    setStages(
+                      buildExecutionBreakdown(
+                        dbRef.current,
+                        sql,
+                        last.values.length,
+                        last.columns.length
+                      )
+                    );
+                  }
+                }
+              }}
+            />
+          ) : isScoreboardMode ? (
             <ScoreboardView
               convexConfigured={convexConfigured}
               syncStatus={syncStatus}
               syncError={syncError}
               board={scoreboardData}
               progress={progress}
-              onChangeRoom={handleChangeRoom}
               onOpenProfileModal={() => {
                 setNicknameDraft(progress.nickname);
-                setRoomDraft(progress.roomCode === 'global' ? '' : progress.roomCode);
                 setNicknameModalOpen(true);
               }}
               onStartExamMode={() => setMode('exam')}
@@ -1698,6 +1728,11 @@ export default function StudioWorkspace() {
         totalRows={peekTarget?.totalRows ?? 0}
         sample={peekTarget?.sample ?? { columns: [], values: [] }}
         error={peekTarget?.error}
+        onOpenInDatabase={
+          mode === 'exam'
+            ? undefined
+            : (relName) => handleOpenDatabaseView('browse', relName)
+        }
         onQueryInSandbox={
           mode === 'exam'
             ? undefined
@@ -1759,21 +1794,11 @@ export default function StudioWorkspace() {
               onSubmit={(e) => {
                 e.preventDefault();
                 const cleaned = nicknameDraft.trim() || 'Anggota Tim';
-                const normalizedRoom = normalizeRoomCode(roomDraft);
                 updateProgress((prev) => ({
                   ...prev,
                   nickname: cleaned,
-                  roomCode: normalizedRoom,
+                  roomCode: 'global',
                 }));
-                if (typeof window !== 'undefined') {
-                  const url = new URL(window.location.href);
-                  if (normalizedRoom === 'global') {
-                    url.searchParams.delete('room');
-                  } else {
-                    url.searchParams.set('room', normalizedRoom);
-                  }
-                  window.history.replaceState({}, '', url.toString());
-                }
                 setNicknameModalOpen(false);
               }}
               className="mt-5 space-y-4"
@@ -1783,7 +1808,7 @@ export default function StudioWorkspace() {
                   htmlFor="nickname-input"
                   className="block text-xs font-medium text-ink-secondary"
                 >
-                  Nama panggilan untuk scoreboard tim
+                  Username untuk scoreboard tim
                 </label>
                 <input
                   id="nickname-input"
@@ -1792,35 +1817,9 @@ export default function StudioWorkspace() {
                   maxLength={32}
                   value={nicknameDraft}
                   onChange={(e) => setNicknameDraft(e.target.value)}
-                  placeholder="Rian"
+                  placeholder="rian, fira, sabita"
                   className="mt-2 h-9 w-full rounded-lg border border-line-strong bg-surface-subtle px-3 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
                 />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="room-code-input"
-                  className="block text-xs font-medium text-ink-secondary"
-                >
-                  Kode ruang / kelas <span className="font-normal text-ink-muted">(opsional)</span>
-                </label>
-                <div className="relative mt-2 flex items-center">
-                  <span className="pointer-events-none absolute left-3 font-mono text-xs text-ink-muted">
-                    #
-                  </span>
-                  <input
-                    id="room-code-input"
-                    type="text"
-                    maxLength={24}
-                    value={roomDraft}
-                    onChange={(e) => setRoomDraft(e.target.value)}
-                    placeholder="global"
-                    className="h-9 w-full rounded-lg border border-line-strong bg-surface-subtle pl-7 pr-3 font-mono text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
-                  />
-                </div>
-                <p className="mt-1.5 text-[11px] leading-4 text-ink-muted">
-                  Kosongkan untuk masuk Papan Global, atau gunakan kode ruang yang sama dengan teman sekelas (misal <code className="font-mono text-ink-secondary">kelas-a</code>).
-                </p>
               </div>
 
               <div className="flex items-center justify-end gap-2">
