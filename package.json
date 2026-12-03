@@ -1,0 +1,48 @@
+{
+  "name": "sql-live-scripting-studio",
+  "version": "1.1.0",
+  "private": true,
+  "description": "SQL Live-Scripting Studio (rental_mobil) — Next.js Static Team Workspace",
+  "scripts": {
+    "copy-wasm": "mkdir -p public/wasm && cp node_modules/sql.js/dist/sql-wasm.wasm public/wasm/sql-wasm.wasm",
+    "postinstall": "npm run copy-wasm",
+    "verify": "tsx scripts/verify-scenarios.ts",
+    "convex:dev": "npx convex dev",
+    "dev": "npm run copy-wasm && next dev",
+    "build": "npm run copy-wasm && npm run verify && next build",
+    "build:vercel": "npx convex deploy --cmd 'npm run build'",
+    "start": "npx serve@latest out"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.18.6",
+    "@codemirror/commands": "^6.8.1",
+    "@codemirror/lang-sql": "^6.8.0",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5",
+    "@lezer/highlight": "^1.2.1",
+    "@radix-ui/react-dialog": "^1.1.6",
+    "@radix-ui/react-select": "^2.1.6",
+    "@radix-ui/react-tabs": "^1.1.3",
+    "@radix-ui/react-tooltip": "^1.1.8",
+    "clsx": "^2.1.1",
+    "convex": "^1.51.1",
+    "lucide-react": "^0.475.0",
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sql.js": "^1.13.0",
+    "tailwind-merge": "^3.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.5",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@types/sql.js": "^1.4.9",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

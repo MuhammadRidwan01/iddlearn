@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+public/wasm/sql-wasm.wasm
+.env.local
+.env*.local
+.convex/
+
+

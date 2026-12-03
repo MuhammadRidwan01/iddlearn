@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Neutral Graphite Light Ramp + Warm Ledger Amber Accent */
+    --surface-sunken: 242 242 243;
+    --surface: 250 250 250;
+    --surface-subtle: 244 244 245;
+    --surface-elevated: 255 255 255;
+
+    --ink: 23 23 23;
+    --ink-secondary: 82 82 82;
+    --ink-muted: 115 115 115;
+
+    --line: 228 228 231;
+    --line-strong: 209 209 214;
+
+    --accent: 180 83 9;
+    --accent-soft: 254 243 199;
+    --accent-ink: 146 64 14;
+
+    --positive: 22 163 74;
+    --negative: 220 38 38;
+  }
+
+  .dark {
+    /* Neutral Graphite Dark Ramp + Warm Ledger Amber Accent */
+    --surface-sunken: 15 15 16;
+    --surface: 20 20 21;
+    --surface-subtle: 25 25 27;
+    --surface-elevated: 35 35 37;
+
+    --ink: 237 237 237;
+    --ink-secondary: 161 161 166;
+    --ink-muted: 133 133 139;
+
+    --line: 37 37 40;
+    --line-strong: 52 52 56;
+
+    --accent: 245 158 11;
+    --accent-soft: 41 30 14;
+    --accent-ink: 251 191 36;
+
+    --positive: 76 195 138;
+    --negative: 229 72 77;
+  }
+
+  * {
+    border-color: rgb(var(--line));
+  }
+
+  html,
+  body {
+    height: 100%;
+    background-color: rgb(var(--surface));
+    color: rgb(var(--ink));
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: rgb(var(--accent) / 0.2);
+    color: rgb(var(--ink));
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  [role='button']:focus-visible,
+  [role='tab']:focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--line-strong) / 0.7);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--ink-muted) / 0.7);
+}
+
+.btn-press {
+  transition-property: transform, background-color, border-color, color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-editor {
+  height: 100%;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 13px;
+  background-color: transparent !important;
+}
+
+.cm-editor.cm-focused {
+  outline: none !important;
+}
+
+.cm-scroller {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-press {
+    transition: none;
+  }
+  .btn-press:active:not(:disabled) {
+    transform: none;
+  }
+}
