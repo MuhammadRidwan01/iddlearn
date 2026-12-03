@@ -316,7 +316,7 @@ export function ErdCanvas({
   rowCounts,
   onOpenTable,
   openTableTitle,
-  openTableButtonLabel = 'Buka isi tabel',
+  openTableButtonLabel = 'Buka tabel',
   headerLeft,
   headerRightExtra,
   fitKey = true,
@@ -393,23 +393,23 @@ export function ErdCanvas({
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-surface">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-subtle px-5 py-2.5">
-        <div className="flex min-w-0 items-baseline gap-3">
+      {/* Single 40px Toolbar */}
+      <div className="flex min-h-10 shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-subtle px-4">
+        <div className="flex h-10 min-w-0 items-center gap-4">
           {headerLeft ?? (
-            <>
+            <div className="flex items-baseline gap-3">
               <span className="text-sm font-medium text-ink">
                 Diagram ERD ·{' '}
                 <code className="font-mono text-xs text-ink-secondary">rental_mobil</code>
               </span>
               <span className="hidden md:inline text-xs text-ink-muted">
-                9 tabel · 9 relasi foreign key · klik tabel untuk sorot jalur JOIN atau buka datanya
+                9 tabel · 9 relasi foreign key
               </span>
-            </>
+            </div>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 py-1">
           <div className="flex items-center gap-1 rounded-lg border border-line bg-surface-sunken p-1">
             {(['ALL', 'RESTRICT', 'CASCADE', 'SET NULL'] as RuleFilter[]).map((rf) => (
               <button
@@ -420,13 +420,13 @@ export function ErdCanvas({
                   setSelectedEdgeId(null);
                 }}
                 className={cn(
-                  'h-7 rounded px-2.5 font-mono text-xs font-medium transition-colors duration-150 ease-calm',
+                  'h-6 rounded px-2 font-mono text-xs font-medium transition-colors duration-150 ease-calm',
                   ruleFilter === rf
                     ? 'bg-surface-elevated text-ink ring-1 ring-line'
                     : 'text-ink-muted hover:text-ink'
                 )}
               >
-                {rf === 'ALL' ? 'Semua (9)' : rf}
+                {rf === 'ALL' ? 'Semua' : rf}
               </button>
             ))}
           </div>
@@ -438,11 +438,11 @@ export function ErdCanvas({
                 setZoom((z) => Math.max(0.5, Math.round((z - 0.1) * 100) / 100))
               }
               title="Perkecil"
-              className="flex h-7 w-7 items-center justify-center rounded text-ink-muted hover:bg-surface-elevated hover:text-ink"
+              className="flex h-6 w-6 items-center justify-center rounded text-ink-muted hover:bg-surface-elevated hover:text-ink"
             >
               <Minus className="h-4 w-4 stroke-[1.5]" />
             </button>
-            <span className="w-11 text-center font-mono text-xs tabular-nums text-ink-secondary">
+            <span className="w-10 text-center font-mono text-xs tabular-nums text-ink-secondary">
               {Math.round(zoom * 100)}%
             </span>
             <button
@@ -451,7 +451,7 @@ export function ErdCanvas({
                 setZoom((z) => Math.min(1.25, Math.round((z + 0.1) * 100) / 100))
               }
               title="Perbesar"
-              className="flex h-7 w-7 items-center justify-center rounded text-ink-muted hover:bg-surface-elevated hover:text-ink"
+              className="flex h-6 w-6 items-center justify-center rounded text-ink-muted hover:bg-surface-elevated hover:text-ink"
             >
               <Plus className="h-4 w-4 stroke-[1.5]" />
             </button>
@@ -459,7 +459,7 @@ export function ErdCanvas({
               type="button"
               onClick={fitCanvasToViewport}
               title="Sesuaikan layar"
-              className="flex h-7 w-7 items-center justify-center rounded text-ink-muted hover:bg-surface-elevated hover:text-ink"
+              className="flex h-6 w-6 items-center justify-center rounded text-ink-muted hover:bg-surface-elevated hover:text-ink"
             >
               <Maximize2 className="h-4 w-4 stroke-[1.5]" />
             </button>
@@ -651,7 +651,7 @@ export function ErdCanvas({
                     className={cn(
                       'absolute cursor-pointer overflow-hidden rounded-lg border bg-surface transition-[border-color,opacity,background-color] duration-150 ease-calm select-none',
                       isHighlighted
-                        ? 'border-accent shadow-sm'
+                        ? 'border-accent'
                         : isConnectedByTable
                         ? 'border-line-strong'
                         : 'border-line hover:border-line-strong',
@@ -661,7 +661,7 @@ export function ErdCanvas({
                     <div
                       style={{ height: HEADER_H }}
                       className={cn(
-                        'flex items-center justify-between gap-2 border-b border-line px-2.5',
+                        'flex items-center justify-between gap-2 border-b border-line px-3',
                         isHighlighted ? 'bg-surface-elevated' : 'bg-surface-subtle'
                       )}
                     >
@@ -685,7 +685,7 @@ export function ErdCanvas({
                           }
                           className="rounded p-0.5 text-ink-muted hover:bg-surface-sunken hover:text-ink"
                         >
-                          <Eye className="h-3.5 w-3.5 stroke-[1.5]" />
+                          <Eye className="h-4 w-4 stroke-[1.5]" />
                         </button>
                       </div>
                     </div>
@@ -712,11 +712,11 @@ export function ErdCanvas({
                             key={col.name}
                             style={{ height: ROW_H }}
                             className={cn(
-                              'flex items-center justify-between gap-2 px-2.5 font-mono text-[11px]',
+                              'flex items-center justify-between gap-2 px-3 font-mono text-[11px]',
                               isEdgeCol && 'bg-accent-soft/60'
                             )}
                           >
-                            <div className="flex min-w-0 items-center gap-1.5">
+                            <div className="flex min-w-0 items-center gap-2">
                               <span
                                 className={cn(
                                   'w-5 shrink-0 text-[10px] font-medium',
@@ -758,7 +758,7 @@ export function ErdCanvas({
       </div>
 
       {/* Bottom Inspector & Crow's Foot Legend */}
-      <div className="flex h-10 shrink-0 items-center justify-between gap-4 border-t border-line bg-surface-subtle px-5 text-xs">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-4 border-t border-line bg-surface-subtle px-4 text-xs">
         {focusedEdge ? (
           <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
             <span className="shrink-0 font-mono font-medium text-ink">
@@ -793,27 +793,27 @@ export function ErdCanvas({
           </div>
         ) : (
           <div className="flex min-w-0 flex-1 items-center gap-5 overflow-x-auto whitespace-nowrap text-ink-muted">
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <span className="font-mono font-medium text-accent-ink">PK</span>
               <span>Primary key</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <span className="font-mono font-medium text-ink-secondary">FK</span>
               <span>Foreign key</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <span className="font-mono text-ink-secondary">||</span>
               <span>Tepat satu (1)</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <span className="font-mono text-ink-secondary">o|</span>
               <span>Nol atau satu (0..1)</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <span className="font-mono text-ink-secondary">o&lt;</span>
               <span>Nol atau banyak (0..N)</span>
             </span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <span className="inline-block w-4 border-t border-dashed border-ink-muted" />
               <span>Nullable FK (LEFT JOIN)</span>
             </span>
@@ -825,10 +825,10 @@ export function ErdCanvas({
             <button
               type="button"
               onClick={() => onOpenTable(selectedTable)}
-              className="btn-press inline-flex h-7 items-center gap-1.5 rounded-lg border border-accent/50 bg-accent-soft px-2.5 font-medium text-accent-ink hover:border-accent"
+              className="btn-press inline-flex h-7 items-center gap-2 rounded-lg border border-line-strong bg-surface px-3 font-medium text-ink hover:bg-surface-elevated"
             >
               <span>{openTableButtonLabel}</span>
-              <ArrowRight className="h-3.5 w-3.5 stroke-[1.5]" />
+              <ArrowRight className="h-4 w-4 stroke-[1.5] text-ink-muted" />
             </button>
           )}
           {hasFocus && (

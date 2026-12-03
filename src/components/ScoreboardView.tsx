@@ -136,7 +136,7 @@ function buildLocalFallbackBoard(progress: UserProgressState): ScoreboardRoomDat
 
 function TrackMasteryMatrix({ counts }: { counts: ScoreboardTrackCounts }) {
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-2">
       {TRACK_TOTALS.map((t, idx) => {
         const done = counts[t.key];
         const complete = done >= t.total;
@@ -147,15 +147,15 @@ function TrackMasteryMatrix({ counts }: { counts: ScoreboardTrackCounts }) {
             key={t.key}
             title={`${trackMeta?.shortLabel ?? t.label}: ${done}/${t.total} selesai`}
             className={cn(
-              'flex h-6 items-center gap-1 rounded border px-1.5 font-mono text-[11px] tabular-nums',
+              'flex h-6 items-center gap-1 rounded border px-2 font-mono text-xs tabular-nums',
               complete
-                ? 'border-positive/40 bg-positive/10 text-positive'
+                ? 'border-line-strong bg-surface-subtle text-positive'
                 : started
-                ? 'border-accent/40 bg-accent-soft/50 text-accent-ink'
+                ? 'border-line bg-surface-subtle text-ink'
                 : 'border-line bg-surface-sunken text-ink-muted'
             )}
           >
-            <span className="opacity-75">{t.label}</span>
+            <span className="text-ink-muted">{t.label}</span>
             <span className="font-medium">
               {done}/{t.total}
             </span>
@@ -253,20 +253,17 @@ export function ScoreboardView({
         {/* =================================================================
             HEADER & PROFILE ACTION STRIP
         ================================================================= */}
-        <div className="flex flex-col gap-5 border-b border-line pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-4 border-b border-line pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
               <span className={cn('h-1.5 w-1.5 rounded-full', statusMeta.dot)} />
               <span>{statusMeta.label}</span>
               <span>·</span>
-              <span className="text-accent-ink">rental_mobil</span>
+              <span>rental_mobil</span>
             </div>
-            <h1 className="text-[26px] font-medium leading-tight tracking-[-0.02em] text-ink">
-              Scoreboard live tim
+            <h1 className="text-[28px] font-medium leading-tight tracking-[-0.02em] text-ink">
+              Scoreboard tim
             </h1>
-            <p className="max-w-[60ch] text-xs leading-5 text-ink-secondary">
-              Peringkat real-time untuk progres 26 skenario Drill lintas 5 track dan rekor simulasi Exam (diurutkan dari skor tertinggi, lalu durasi tercepat).
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -274,14 +271,14 @@ export function ScoreboardView({
               type="button"
               onClick={handleCopyLink}
               className={cn(
-                'btn-press inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface-subtle px-3 text-xs font-medium hover:border-line-strong',
+                'btn-press inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-surface-subtle px-3 text-xs font-medium hover:border-line-strong',
                 copiedLink ? 'text-positive' : 'text-ink-secondary hover:text-ink'
               )}
             >
               {copiedLink ? (
-                <Check className="h-3.5 w-3.5 stroke-[1.5]" />
+                <Check className="h-4 w-4 stroke-[1.5]" />
               ) : (
-                <Copy className="h-3.5 w-3.5 stroke-[1.5]" />
+                <Copy className="h-4 w-4 stroke-[1.5] text-ink-muted" />
               )}
               <span>{copiedLink ? 'Tautan tersalin' : 'Salin tautan'}</span>
             </button>
@@ -289,9 +286,9 @@ export function ScoreboardView({
             <button
               type="button"
               onClick={onOpenProfileModal}
-              className="btn-press inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface-subtle px-3 text-xs font-medium text-ink-secondary hover:border-line-strong hover:text-ink"
+              className="btn-press inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-surface-subtle px-3 text-xs font-medium text-ink-secondary hover:border-line-strong hover:text-ink"
             >
-              <UserPen className="h-3.5 w-3.5 stroke-[1.5]" />
+              <UserPen className="h-4 w-4 stroke-[1.5] text-ink-muted" />
               <span className="max-w-[120px] truncate">
                 {progress.nickname.trim() || 'Isi username'}
               </span>
@@ -301,13 +298,13 @@ export function ScoreboardView({
               <button
                 type="button"
                 onClick={onManualSync}
-                title="Sinkronkan ulang progres lokal ke papan peringkat"
+                title="Sinkronkan ulang progres lokal"
                 className="btn-press flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface-subtle text-ink-muted hover:border-line-strong hover:text-ink"
               >
                 <RefreshCw
                   className={cn(
-                    'h-3.5 w-3.5 stroke-[1.5]',
-                    syncStatus === 'syncing' && 'animate-spin text-accent'
+                    'h-4 w-4 stroke-[1.5]',
+                    syncStatus === 'syncing' && 'text-accent-ink'
                   )}
                 />
               </button>
@@ -361,21 +358,21 @@ export function ScoreboardView({
             4-CELL TELEMETRY LEDGER
         ================================================================= */}
         <div className="grid grid-cols-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface-subtle lg:grid-cols-4 lg:divide-x lg:divide-y-0">
-          <div className="p-4 space-y-1">
+          <div className="p-4 space-y-2">
             <p className="text-xs text-ink-muted">Total peserta</p>
-            <p className="font-mono text-2xl font-medium leading-none tabular-nums text-ink">
+            <p className="font-mono text-[28px] font-medium leading-none tabular-nums text-ink">
               {isLoadingLive ? '—' : effectiveBoard?.summary.participantCount ?? 0}
             </p>
-            <p className="font-mono text-[11px] tabular-nums text-ink-secondary">
+            <p className="font-mono text-xs tabular-nums text-ink-secondary">
               {isLoadingLive
-                ? 'memuat data...'
-                : `${effectiveBoard?.summary.examParticipantCount ?? 0} sudah ikut exam`}
+                ? 'memuat'
+                : `${effectiveBoard?.summary.examParticipantCount ?? 0} ikut exam`}
             </p>
           </div>
 
-          <div className="p-4 space-y-1">
-            <p className="text-xs text-ink-muted">Rekor exam tertinggi</p>
-            <p className="font-mono text-2xl font-medium leading-none tabular-nums text-accent-ink">
+          <div className="p-4 space-y-2">
+            <p className="text-xs text-ink-muted">Rekor exam</p>
+            <p className="font-mono text-[28px] font-medium leading-none tabular-nums text-accent-ink">
               {isLoadingLive
                 ? '—'
                 : effectiveBoard?.summary.topExamScore !== null &&
@@ -383,40 +380,38 @@ export function ScoreboardView({
                 ? `${effectiveBoard.summary.topExamScore}/${effectiveBoard.summary.topExamTotal ?? 5}`
                 : '—'}
             </p>
-            <p className="font-mono text-[11px] tabular-nums text-ink-secondary">
+            <p className="font-mono text-xs tabular-nums text-ink-secondary">
               {effectiveBoard?.summary.topExamDurationSeconds
-                ? `tercepat ${formatDurationShort(
-                    effectiveBoard.summary.topExamDurationSeconds
-                  )}`
-                : 'belum ada catatan exam'}
+                ? formatDurationShort(effectiveBoard.summary.topExamDurationSeconds)
+                : 'belum ada'}
             </p>
           </div>
 
-          <div className="p-4 space-y-1">
+          <div className="p-4 space-y-2">
             <p className="text-xs text-ink-muted">Rata-rata drill</p>
-            <p className="font-mono text-2xl font-medium leading-none tabular-nums text-ink">
+            <p className="font-mono text-[28px] font-medium leading-none tabular-nums text-ink">
               {isLoadingLive
                 ? '—'
                 : `${effectiveBoard?.summary.avgCompletedCount ?? 0}/${SCENARIOS.length}`}
             </p>
-            <p className="font-mono text-[11px] tabular-nums text-ink-secondary">
+            <p className="font-mono text-xs tabular-nums text-ink-secondary">
               {isLoadingLive
-                ? 'menghitung...'
-                : `${effectiveBoard?.summary.perfectDrillCount ?? 0} tuntas 26/26`}
+                ? 'menghitung'
+                : `${effectiveBoard?.summary.perfectDrillCount ?? 0} tuntas`}
             </p>
           </div>
 
-          <div className="p-4 space-y-1">
+          <div className="p-4 space-y-2">
             <p className="text-xs text-ink-muted">Posisi kamu</p>
-            <div className="flex items-baseline gap-2.5">
-              <span className="font-mono text-2xl font-medium leading-none tabular-nums text-ink">
+            <div className="flex items-baseline gap-2">
+              <span className="font-mono text-[28px] font-medium leading-none tabular-nums text-ink">
                 {effectiveBoard?.me?.examRank
                   ? `#${effectiveBoard.me.examRank}`
                   : effectiveBoard?.me?.drillRank
                   ? `#${effectiveBoard.me.drillRank}`
                   : '—'}
               </span>
-              <span className="font-mono text-[11px] text-ink-muted">
+              <span className="font-mono text-xs text-ink-muted">
                 {effectiveBoard?.me?.examRank
                   ? 'Exam'
                   : effectiveBoard?.me?.drillRank
@@ -424,12 +419,12 @@ export function ScoreboardView({
                   : 'belum masuk'}
               </span>
             </div>
-            <p className="font-mono text-[11px] tabular-nums text-ink-secondary">
+            <p className="font-mono text-xs tabular-nums text-ink-secondary">
               {effectiveBoard?.me
                 ? `Drill #${effectiveBoard.me.drillRank ?? '>100'} · ${effectiveBoard.me.participant.completedCount}/${SCENARIOS.length}`
                 : progress.nickname.trim()
-                ? 'sedang menyinkronkan profil'
-                : 'isi username untuk bergabung'}
+                ? 'menyinkronkan'
+                : 'isi username'}
             </p>
           </div>
         </div>
@@ -494,13 +489,13 @@ export function ScoreboardView({
             </Tabs.List>
 
             <div className="relative mb-2 sm:mb-0">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 stroke-[1.5] text-ink-muted" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 stroke-[1.5] text-ink-muted" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari peserta..."
-                className="h-8 w-48 rounded-lg border border-line bg-surface-subtle pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
+                placeholder="Cari peserta"
+                className="h-8 w-48 rounded-lg border border-line bg-surface-subtle pl-9 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
               />
             </div>
           </div>
@@ -510,8 +505,8 @@ export function ScoreboardView({
           --------------------------------------------------------------- */}
           <Tabs.Content value="exam" className="focus:outline-none">
             {isLoadingLive ? (
-              <div className="rounded-xl border border-line bg-surface-subtle p-10 text-center text-xs text-ink-muted">
-                Memuat papan peringkat Exam secara real-time...
+              <div className="rounded-xl border border-line bg-surface-subtle p-8 text-center text-xs text-ink-muted">
+                Memuat peringkat Exam
               </div>
             ) : filteredExamRows.length === 0 ? (
               <div className="rounded-xl border border-line bg-surface-subtle px-6 py-12 text-center space-y-3">
@@ -521,17 +516,17 @@ export function ScoreboardView({
                     : 'Belum ada skor simulasi Exam'}
                 </p>
                 <p className="mx-auto max-w-md text-xs leading-5 text-ink-muted">
-                  Selesaikan 5 soal lintas track pada mode Exam untuk mencatat rekor skor dan kecepatan pengerjaan pertama di scoreboard.
+                  Selesaikan 5 soal lintas track pada mode Exam untuk mencatat rekor pertama
                 </p>
                 {!normalizedSearch && (
-                  <div className="pt-1">
+                  <div className="pt-2">
                     <button
                       type="button"
                       onClick={onStartExamMode}
-                      className="btn-press inline-flex h-9 items-center gap-2 rounded-lg bg-ink px-4 text-xs font-medium text-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:opacity-90"
+                      className="btn-press inline-flex h-8 items-center gap-2 rounded-lg bg-ink px-4 text-xs font-medium text-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:opacity-90"
                     >
                       <span>Mulai simulasi Exam</span>
-                      <ArrowRight className="h-3.5 w-3.5 stroke-[1.5]" />
+                      <ArrowRight className="h-4 w-4 stroke-[1.5]" />
                     </button>
                   </div>
                 )}
@@ -541,19 +536,19 @@ export function ScoreboardView({
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-line bg-surface-subtle text-xs text-ink-muted">
-                      <th className="w-14 px-4 py-2.5 text-right font-mono font-normal">
+                      <th className="w-14 px-4 py-2 text-right font-mono font-normal">
                         #
                       </th>
-                      <th className="px-4 py-2.5 font-normal">Peserta</th>
-                      <th className="px-4 py-2.5 font-normal">Rekor skor</th>
-                      <th className="px-4 py-2.5 text-right font-normal">Durasi</th>
-                      <th className="hidden sm:table-cell px-4 py-2.5 font-normal">
+                      <th className="px-4 py-2 font-normal">Peserta</th>
+                      <th className="px-4 py-2 font-normal">Rekor skor</th>
+                      <th className="px-4 py-2 text-right font-normal">Durasi</th>
+                      <th className="hidden sm:table-cell px-4 py-2 font-normal">
                         Preset
                       </th>
-                      <th className="hidden md:table-cell px-4 py-2.5 text-right font-normal">
+                      <th className="hidden md:table-cell px-4 py-2 text-right font-normal">
                         Drill
                       </th>
-                      <th className="hidden lg:table-cell px-4 py-2.5 text-right font-normal">
+                      <th className="hidden lg:table-cell px-4 py-2 text-right font-normal">
                         Percobaan
                       </th>
                     </tr>
@@ -578,7 +573,7 @@ export function ScoreboardView({
                               'px-4 py-3 text-right font-mono tabular-nums',
                               row.isMe && 'border-l-2 border-l-accent',
                               row.rank === 1
-                                ? 'font-semibold text-accent-ink'
+                                ? 'font-medium text-accent-ink'
                                 : row.rank <= 3
                                 ? 'font-medium text-ink'
                                 : 'text-ink-muted'
@@ -592,7 +587,7 @@ export function ScoreboardView({
                                 {row.nickname}
                               </span>
                               {row.isMe && (
-                                <span className="rounded border border-accent/40 bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent-ink">
+                                <span className="font-mono text-xs text-accent-ink">
                                   kamu
                                 </span>
                               )}
@@ -649,8 +644,8 @@ export function ScoreboardView({
           --------------------------------------------------------------- */}
           <Tabs.Content value="drill" className="focus:outline-none">
             {isLoadingLive ? (
-              <div className="rounded-xl border border-line bg-surface-subtle p-10 text-center text-xs text-ink-muted">
-                Memuat progres Drill 26 skenario...
+              <div className="rounded-xl border border-line bg-surface-subtle p-8 text-center text-xs text-ink-muted">
+                Memuat progres Drill
               </div>
             ) : filteredDrillRows.length === 0 ? (
               <div className="rounded-xl border border-line bg-surface-subtle px-6 py-12 text-center space-y-3">
@@ -660,17 +655,17 @@ export function ScoreboardView({
                     : 'Belum ada peserta tercatat'}
                 </p>
                 <p className="mx-auto max-w-md text-xs leading-5 text-ink-muted">
-                  Isi username dan selesaikan minimal satu skenario Drill untuk muncul di papan progres tim.
+                  Isi username dan selesaikan minimal satu skenario Drill untuk masuk papan progres
                 </p>
                 {!normalizedSearch && (
-                  <div className="pt-1">
+                  <div className="pt-2">
                     <button
                       type="button"
                       onClick={onBackToDrill}
-                      className="btn-press inline-flex h-9 items-center gap-2 rounded-lg bg-ink px-4 text-xs font-medium text-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:opacity-90"
+                      className="btn-press inline-flex h-8 items-center gap-2 rounded-lg bg-ink px-4 text-xs font-medium text-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:opacity-90"
                     >
                       <span>Buka latihan Drill</span>
-                      <ArrowRight className="h-3.5 w-3.5 stroke-[1.5]" />
+                      <ArrowRight className="h-4 w-4 stroke-[1.5]" />
                     </button>
                   </div>
                 )}
@@ -680,15 +675,15 @@ export function ScoreboardView({
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-line bg-surface-subtle text-xs text-ink-muted">
-                      <th className="w-14 px-4 py-2.5 text-right font-mono font-normal">
+                      <th className="w-14 px-4 py-2 text-right font-mono font-normal">
                         #
                       </th>
-                      <th className="px-4 py-2.5 font-normal">Peserta</th>
-                      <th className="hidden lg:table-cell px-4 py-2.5 font-normal">
+                      <th className="px-4 py-2 font-normal">Peserta</th>
+                      <th className="hidden lg:table-cell px-4 py-2 font-normal">
                         Penguasaan 5 Track
                       </th>
-                      <th className="px-4 py-2.5 font-normal">Progres Drill</th>
-                      <th className="hidden sm:table-cell px-4 py-2.5 text-right font-normal">
+                      <th className="px-4 py-2 font-normal">Progres Drill</th>
+                      <th className="hidden sm:table-cell px-4 py-2 text-right font-normal">
                         Rekor Exam
                       </th>
                     </tr>
@@ -713,7 +708,7 @@ export function ScoreboardView({
                               'px-4 py-3 text-right font-mono tabular-nums',
                               row.isMe && 'border-l-2 border-l-accent',
                               row.rank === 1
-                                ? 'font-semibold text-accent-ink'
+                                ? 'font-medium text-accent-ink'
                                 : row.rank <= 3
                                 ? 'font-medium text-ink'
                                 : 'text-ink-muted'
@@ -722,18 +717,18 @@ export function ScoreboardView({
                             {String(row.rank).padStart(2, '0')}
                           </td>
                           <td className="px-4 py-3">
-                            <div className="space-y-0.5">
+                            <div className="space-y-1">
                               <div className="flex items-center gap-2">
                                 <span className="font-medium text-ink">
                                   {row.nickname}
                                 </span>
                                 {row.isMe && (
-                                  <span className="rounded border border-accent/40 bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent-ink">
+                                  <span className="font-mono text-xs text-accent-ink">
                                     kamu
                                   </span>
                                 )}
                               </div>
-                              <p className="font-mono text-[11px] text-ink-muted">
+                              <p className="font-mono text-xs text-ink-muted">
                                 aktif {formatRelativeTime(row.updatedAt)}
                               </p>
                             </div>
@@ -758,7 +753,7 @@ export function ScoreboardView({
                                 <div
                                   style={{ width: `${pct}%` }}
                                   className={cn(
-                                    'h-full rounded transition-[width] duration-300 ease-calm',
+                                    'h-full rounded',
                                     isComplete ? 'bg-positive' : 'bg-accent'
                                   )}
                                 />
@@ -794,8 +789,8 @@ export function ScoreboardView({
           --------------------------------------------------------------- */}
           <Tabs.Content value="activity" className="focus:outline-none">
             {isLoadingLive ? (
-              <div className="rounded-xl border border-line bg-surface-subtle p-10 text-center text-xs text-ink-muted">
-                Memuat riwayat pengerjaan Exam terbaru...
+              <div className="rounded-xl border border-line bg-surface-subtle p-8 text-center text-xs text-ink-muted">
+                Memuat riwayat Exam
               </div>
             ) : filteredRecentExams.length === 0 ? (
               <div className="rounded-xl border border-line bg-surface-subtle px-6 py-12 text-center space-y-2">
@@ -803,7 +798,7 @@ export function ScoreboardView({
                   Belum ada riwayat submit Exam
                 </p>
                 <p className="text-xs text-ink-muted">
-                  Setiap kali anggota tim menyelesaikan simulasi Exam, hasilnya langsung tampil di sini tanpa perlu refresh.
+                  Hasil simulasi Exam tim tampil otomatis di sini
                 </p>
               </div>
             ) : (
@@ -833,19 +828,19 @@ export function ScoreboardView({
                               {item.nickname}
                             </span>
                             {item.isMe && (
-                              <span className="rounded border border-accent/40 bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent-ink">
+                              <span className="font-mono text-xs text-accent-ink">
                                 kamu
                               </span>
                             )}
                           </div>
-                          <p className="font-mono text-[11px] text-ink-muted">
-                            {PRESET_LABEL[item.preset]} · durasi{' '}
+                          <p className="font-mono text-xs text-ink-muted">
+                            {PRESET_LABEL[item.preset]} ·{' '}
                             {formatDurationShort(item.durationSeconds)}
                           </p>
                         </div>
                       </div>
 
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-muted">
+                      <span className="shrink-0 font-mono text-xs tabular-nums text-ink-muted">
                         {formatRelativeTime(item.completedAt)}
                       </span>
                     </div>

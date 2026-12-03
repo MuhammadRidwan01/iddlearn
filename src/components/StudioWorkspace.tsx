@@ -893,13 +893,15 @@ export default function StudioWorkspace() {
             <span>{dbStatusLabel}</span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setErdOpen(true)}
-            className="btn-press hidden sm:inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium text-ink-secondary hover:bg-surface-elevated hover:text-ink"
-          >
-            Diagram ERD
-          </button>
+          {!isDatabaseMode && (
+            <button
+              type="button"
+              onClick={() => setErdOpen(true)}
+              className="btn-press hidden sm:inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium text-ink-secondary hover:bg-surface-elevated hover:text-ink"
+            >
+              Diagram ERD
+            </button>
+          )}
 
           <button
             type="button"
@@ -986,7 +988,7 @@ export default function StudioWorkspace() {
           ref={rightPaneRef}
           className="flex flex-1 flex-col overflow-hidden bg-surface"
         >
-          {/* DBMS WORKBENCH FULL VIEW (Ringkasan DB, Jelajah Tabel phpMyAdmin, Diagram ERD) */}
+          {/* DBMS WORKBENCH FULL VIEW (Diagram ERD + Jelajah Tabel phpMyAdmin) */}
           {isDatabaseMode ? (
             <DatabaseWorkbenchView
               db={dbRef.current}
@@ -995,7 +997,6 @@ export default function StudioWorkspace() {
               rowCounts={rowCounts}
               navRequest={dbNavRequest}
               onDatabaseMutated={handleDatabaseMutated}
-              onResetDb={handleResetDb}
               onOpenInSandbox={(sql) => {
                 setMode('sandbox');
                 updateProgress((prev) => ({ ...prev, sandboxSql: sql }));
